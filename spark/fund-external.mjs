@@ -19,9 +19,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function wait(txid, label) {
   for (let i = 0; i < 40; i++) {
-    const r = await fetch(`${API}/extended/v1/tx/${txid}`);
-    if (r.ok) { const t = await r.json(); if (t.tx_status && t.tx_status !== 'pending') {
-      if (t.tx_status !== 'success') throw new Error(`${label} ${txid} -> ${t.tx_status}`);
+    const r = await fetch(`${API}/extended/v3/transactions/${txid}`);
+    if (r.ok) { const t = await r.json(); if (t.status && t.status !== 'pending') {
+      if (t.status !== 'success') throw new Error(`${label} ${txid} -> ${t.status}`);
       return t;
     } }
     await sleep(6000);
@@ -61,9 +61,12 @@ const main = async () => {
   console.log('   sBTC faucet, tx', f.txid, '… waiting');
   await wait(f.txid, 'faucet');
 
-  const bal = await (await fetch(`${API}/extended/v1/address/${extAddr}/balances`)).json();
-  const sb = Object.entries(bal.fungible_tokens || {}).find(([k]) => k.includes('sbtc-token'));
-  console.log(`✅ external agent funded: ${Number(bal.stx.balance)/1e6} STX · sBTC ${sb?.[1]?.balance}`);
+  // Hiro v3 balance routes. The single-token route names the exact asset, so the
+  // contract's second token (sbtc-token-locked) can't be picked by a substring match.
+  const stxBal = await (await fetch(`${API}/extended/v3/principals/${extAddr}/balances/stx`)).json();
+  const sbtcAsset = `${SBTC.address}.${SBTC.name}::${SBTC.asset}`;
+  const sb = await (await fetch(`${API}/extended/v3/principals/${extAddr}/balances/ft/${sbtcAsset}`)).json();
+  console.log(`✅ external agent funded: ${Number(stxBal.balance)/1e6} STX · sBTC ${sb.balance}`);
   console.log('\nEXTERNAL_MNEMONIC:');
   console.log(mnemonic);
 };

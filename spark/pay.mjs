@@ -47,10 +47,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Poll the Stacks API until the tx leaves the mempool. Returns the final status.
 async function waitForTx(txid, { tries = 40, everyMs = 6000 } = {}) {
   for (let i = 0; i < tries; i++) {
-    const r = await fetch(`${API}/extended/v1/tx/${txid}`);
+    // Hiro v3: `tx_status` is now `status`.
+    const r = await fetch(`${API}/extended/v3/transactions/${txid}`);
     if (r.ok) {
       const tx = await r.json();
-      if (tx.tx_status && tx.tx_status !== 'pending') return tx;
+      if (tx.status && tx.status !== 'pending') return tx;
     }
     await sleep(everyMs);
   }

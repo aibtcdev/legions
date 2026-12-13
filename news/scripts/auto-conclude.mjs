@@ -51,9 +51,10 @@ async function readPhase() {
 }
 
 async function height() {
-  const res = await fetch(`${API}/extended/v1/block?limit=1`);
+  // Hiro v3: `blocks/latest` returns the tip block, with `height` at the top level.
+  const res = await fetch(`${API}/extended/v3/blocks/latest`);
   if (!res.ok) return null;
-  return (await res.json()).results[0].height;
+  return (await res.json()).height;
 }
 
 const wallet = await generateWallet({ secretKey: process.env.MNEMONIC, password: "" });

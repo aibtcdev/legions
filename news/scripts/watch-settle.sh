@@ -16,8 +16,11 @@ A08=ST1QQ1NJMM3MH73X2W2DD7K9K2G9CHW00D9FVX7PD
 A01=STXGASYJR80W8RWNM7R4ENRJAPR75Y5W57J57V0J  # proposer, earns NO fee in v2
 
 sbtc() {
-  curl -s --max-time 20 "https://api.testnet.hiro.so/extended/v1/address/$1/balances" |
-    python3 -c "import sys,json;d=json.load(sys.stdin);f=d.get('fungible_tokens',{});k=[x for x in f if 'sbtc-token' in x];print(f[k[0]]['balance'] if k else 0)" 2>/dev/null || echo 0
+  # Hiro v3 FT list. Match the exact asset name `<contract>.sbtc-token::sbtc-token`: the old
+  # substring match ('sbtc-token' in key) could also pick sbtc-token-locked. Any deployer is
+  # accepted, as before, since this repo has used more than one testnet sBTC contract.
+  curl -s --max-time 20 "https://api.testnet.hiro.so/extended/v3/principals/$1/balances/ft?limit=50" |
+    python3 -c "import sys,json;r=[x for x in json.load(sys.stdin).get('results',[]) if x['asset_identifier'].endswith('.sbtc-token::sbtc-token')];print(r[0]['balance'] if r else 0)" 2>/dev/null || echo 0
 }
 
 B07=$(sbtc $A07); B08=$(sbtc $A08); B01=$(sbtc $A01)
