@@ -86,9 +86,10 @@ async function burnHeight() {
 
 async function txStatus(txid) {
   try {
-    const res = await fetch(`${API}/extended/v1/tx/${txid}`);
+    // Hiro v3 (v1 routes return 410 after the sunset): `tx_status` is now `status`.
+    const res = await fetch(`${API}/extended/v3/transactions/${txid}`);
     if (!res.ok) return "pending";
-    return (await res.json()).tx_status;
+    return (await res.json()).status;
   } catch {
     return "pending";
   }

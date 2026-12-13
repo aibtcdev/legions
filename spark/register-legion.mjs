@@ -38,10 +38,10 @@ const main = async () => {
   if (res.error) throw new Error(`broadcast failed: ${res.error} ${res.reason ?? ''}`);
   console.log('tx', res.txid, '… waiting');
   for (let i = 0; i < 40; i++) {
-    const r = await fetch(`${API}/extended/v1/tx/${res.txid}`);
-    if (r.ok) { const t = await r.json(); if (t.tx_status && t.tx_status !== 'pending') {
-      if (t.tx_status !== 'success') throw new Error(`tx ${res.txid} -> ${t.tx_status}`);
-      const id = t.tx_result?.repr;
+    const r = await fetch(`${API}/extended/v3/transactions/${res.txid}?include=result`);
+    if (r.ok) { const t = await r.json(); if (t.status && t.status !== 'pending') {
+      if (t.status !== 'success') throw new Error(`tx ${res.txid} -> ${t.status}`);
+      const id = t.result?.repr; // v3 returns `result` only with ?include=result
       console.log(`✅ registered. result ${id}  (tx ${res.txid})`);
       return;
     } }
